@@ -1,0 +1,72 @@
+---
+import { ALTO, ANCHO, PARED, PUERTA } from './gas';
+
+interface Props {
+  id: string;
+  titulo: string;
+}
+const { id, titulo } = Astro.props;
+
+// Posición inicial del dibujo: lentas a la izquierda y rápidas a la derecha. La escena la sustituye al arrancar.
+const LUGARES = [[28, 40], [70, 150], [104, 62], [140, 176], [46, 98], [120, 112], [84, 188], [150, 30]];
+const moleculas = [
+  ...LUGARES.map(([x, y], i) => ({ x, y, rapida: false, giro: i * 77 })),
+  ...LUGARES.map(([x, y], i) => ({ x: ANCHO - x, y: ALTO - y, rapida: true, giro: i * 131 })),
+];
+---
+
+<svg class="caja" id={id} viewBox="0 0 400 286" role="img" aria-label={titulo}>
+  <defs><clipPath id={`${id}-dentro`}><rect width={ANCHO} height={ALTO} /></clipPath></defs>
+  <g class="lados">
+    <text class="lado" data-lado="izquierda" x="86" y="19">Frío</text>
+    <text class="lado" data-lado="derecha" x="314" y="19">Caliente</text>
+    {[21, 249].map((x, i) => (
+      <>
+        <rect class="escala" x={x} y="28" width="130" height="12" rx="6" />
+        <rect class="nivel" data-nivel={i ? 'derecha' : 'izquierda'} x={x} y="28" width={i ? 130 : 24} height="12" rx="6" />
+      </>
+    ))}
+  </g>
+  <g transform="translate(20 58)">
+    <rect class="interior" width={ANCHO} height={ALTO} rx="4" />
+    <g clip-path={`url(#${id}-dentro)`}>
+      {moleculas.map(({ x, y, rapida, giro }) => (
+        <g class:list={['molecula', { rapida }]} transform={`translate(${x} ${y}) rotate(${giro})`}>
+          <path d={`M0 0H${rapida ? -22 : -10}`} />
+          <circle r="6" />
+        </g>
+      ))}
+    </g>
+    <path class="pared" d={`M${PARED} 0V${PUERTA.arriba}M${PARED} ${PUERTA.abajo}V${ALTO}`} />
+    <rect class="puerta" x={PARED - 3.5} y={PUERTA.arriba} width="7" height={PUERTA.abajo - PUERTA.arriba} />
+    <rect class="marco" width={ANCHO} height={ALTO} rx="4" />
+  </g>
+  <g class="demonio" transform="translate(200 40)">
+    <path class="piel" d="M-13 17V-2L-17 -17L-7 -10Q0 -13 7 -10L17 -17L13 -2V17Z" />
+    <circle class="ojo" cx="-5" cy="1" r="3.6" /><circle class="ojo" cx="5" cy="1" r="3.6" />
+    <circle class="pupila" cx="-5" cy="2" r="1.6" /><circle class="pupila" cx="5" cy="2" r="1.6" />
+    <path class="boca" d="M-5 9Q0 13 5 9" />
+  </g>
+</svg>
+
+<style is:global>
+  .caja { width: 100%; height: auto; --rapida: #ff8a4c; --lenta: #7cc4f2; }
+  .caja .lado { fill: #fff; font-size: 16px; font-weight: 600; text-anchor: middle; }
+  .caja .escala { fill: #0f2420; }
+  .caja .interior { fill: #12302a; }
+  .caja .marco { fill: none; stroke: #cfd8cf; stroke-width: 5; }
+  .caja .pared { stroke: #cfd8cf; stroke-width: 7; }
+  .caja .puerta { fill: var(--acento); transform-box: fill-box; transform-origin: top; }
+  .caja.abierta .puerta { transform: scaleY(0.06); }
+  .caja .molecula path { stroke: var(--lenta); stroke-width: 4; stroke-linecap: round; opacity: 0.45; }
+  .caja .molecula circle { fill: var(--lenta); }
+  .caja .rapida path { stroke: var(--rapida); }
+  .caja .rapida circle { fill: var(--rapida); }
+  .caja .nivel[data-nivel='izquierda'] { fill: var(--lenta); }
+  .caja .nivel[data-nivel='derecha'] { fill: var(--rapida); }
+  .caja .piel { fill: #e2574c; stroke: var(--contorno); stroke-width: 1.8; stroke-linejoin: round; }
+  .caja .ojo { fill: #fff; }
+  .caja .pupila { fill: var(--contorno); }
+  .caja .boca { fill: none; stroke: var(--contorno); stroke-width: 1.8; stroke-linecap: round; }
+  @media (prefers-reduced-motion: no-preference) { .caja .puerta { transition: transform 0.09s; } }
+</style>

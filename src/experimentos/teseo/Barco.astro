@@ -1,0 +1,67 @@
+---
+import { PIEZAS } from './barco';
+
+interface Props {
+  /** Prefijo único en la página: los patrones SVG se referencian por id. */
+  id: string;
+  titulo: string;
+  lugar: 'puerto' | 'almacen';
+  /** Índices de las piezas que se dibujan nuevas. */
+  nuevas?: number[];
+}
+const { id, titulo, lugar, nuevas = [] } = Astro.props;
+---
+
+<svg class="barco" id={id} viewBox="0 0 400 324" role="img" aria-label={titulo}>
+  <defs>
+    <pattern id={`${id}-veta`} width="46" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 3Q12 0 24 3T46 3M8 8Q20 11 32 8" />
+    </pattern>
+  </defs>
+  {lugar === 'almacen' && <path class="puntales" d="M112 316L132 286M150 316L132 286M252 316L272 286M290 316L272 286M20 317H380" />}
+  {
+    PIEZAS.map((p, i) => (
+      <g class:list={['pieza', p.tipo, { nueva: nuevas.includes(i) }]} data-pieza={i} data-nombre={p.nombre}>
+        {(p.tipo === 'quilla' || p.tipo === 'mastil') && <path class="alcance" d={p.d} />}
+        {(p.tipo === 'quilla' || p.tipo === 'mastil') && <path class="contorno" d={p.d} />}
+        <path class="cuerpo" d={p.d} />
+        {p.tipo === 'tabla' && <path class="veta" d={p.d} fill={`url(#${id}-veta)`} />}
+        {p.tipo === 'vela' && <path class="remiendos" d="M150 92l26 3-3 24-25-3zM238 118l22-3 4 22-23 3zM163 66V163M247 66V163" />}
+      </g>
+    ))
+  }
+  {/* El ojo de proa de las naves griegas: está pintado, así que se repinta sobre la tabla nueva. */}
+  <g class="ojo"><ellipse cx="330" cy="199" rx="11" ry="6.5" /><circle cx="331" cy="199" r="3.4" /></g>
+  {
+    lugar === 'puerto' && (
+      <path class="mar" d="M0 280Q12.5 272 25 280T50 280T75 280T100 280T125 280T150 280T175 280T200 280T225 280T250 280T275 280T300 280T325 280T350 280T375 280T400 280V324H0Z" />
+    )
+  }
+</svg>
+
+<style is:global>
+  .barco { width: 100%; height: auto; overflow: visible; }
+  .barco path { stroke-linejoin: round; stroke-linecap: round; }
+  .barco .cuerpo { stroke: var(--contorno); stroke-width: 1.8; }
+  .barco .veta, .barco .ojo, .barco .mar, .barco .remiendos { pointer-events: none; }
+  .barco pattern path { fill: none; stroke: #5d3619; stroke-width: 1.1; }
+
+  .barco .tabla .cuerpo { fill: var(--viejo); }
+  .barco .tabla.nueva .cuerpo { fill: var(--nuevo); }
+  .barco .nueva :is(.veta, .remiendos) { display: none; }
+
+  .barco .vela .cuerpo { fill: #bfa678; }
+  .barco .vela.nueva .cuerpo { fill: #fbf6ea; }
+  .barco .remiendos { fill: #a5895a; stroke: #7d6439; stroke-width: 1.2; stroke-dasharray: 4 4; }
+
+  .barco :is(.quilla, .mastil) path { fill: none; }
+  .barco .alcance { stroke: transparent; stroke-width: 26; pointer-events: stroke; }
+  .barco .contorno { stroke: var(--contorno); stroke-width: 12; }
+  .barco :is(.quilla, .mastil) .cuerpo { stroke: var(--viejo); stroke-width: 8.5; }
+  .barco :is(.quilla, .mastil).nueva .cuerpo { stroke: var(--nuevo); }
+
+  .barco .ojo ellipse { fill: #fbf6ea; stroke: var(--contorno); stroke-width: 1.8; }
+  .barco .ojo circle { fill: var(--contorno); }
+  .barco .mar { fill: #3f8a83; fill-opacity: 0.82; }
+  .barco .puntales { fill: none; stroke: #6f8f84; stroke-width: 5; }
+</style>

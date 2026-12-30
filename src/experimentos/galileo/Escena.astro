@@ -1,0 +1,118 @@
+---
+import Piedras from './Piedras.astro';
+---
+
+<section class="escena" id="escena-galileo" data-fase="apuesta" aria-label="Experimento">
+  <div class="vitrina">
+    <Piedras
+      id="torre"
+      titulo="Dos piedras colgadas de lo alto de una torre: una pesa 8 kg y la otra, 4"
+      grupos={[
+        { nombre: 'grande', clase: 'grande', x: 160 },
+        { nombre: 'pequena', clase: 'pequena', x: 290 },
+        { nombre: 'atadas', clase: 'atadas', x: 240 },
+        { nombre: 'atadas2', clase: 'atadas', x: 290 },
+      ]}
+    />
+  </div>
+
+  <div class="panel">
+    <div data-solo="apuesta">
+      <h2 tabindex="-1">Haz tu apuesta</h2>
+      <p>Las dos piedras son del mismo material. Una pesa 8 kg y la otra, 4. Si las sueltas a la vez, ¿cuál llega antes al suelo?</p>
+      <div class="opciones">
+        <button type="button" data-apuesta="grande">La grande</button>
+        <button type="button" data-apuesta="pequena">La pequeña</button>
+        <button type="button" data-apuesta="iguales">Llegan a la vez</button>
+      </div>
+    </div>
+
+    <div data-solo="regla" hidden>
+      <h2 tabindex="-1">La regla de Aristóteles</h2>
+      <p class="presentacion"></p>
+      <p><strong>Cuanto más pesa algo, más rápido cae.</strong> Si una piedra pesa el doble, cae el doble de rápido.</p>
+      <div class="opciones respuestas-paso">
+        <button type="button" class="principal" data-respuesta="soltar">Soltarlas según la regla</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">Atar las dos piedras</button>
+        <button type="button" class="discreto" data-accion="repetir">Repetir la caída</button>
+      </div>
+    </div>
+
+    <div data-solo="cuerda" hidden>
+      <h2 tabindex="-1">Primero, piensa en la cuerda</h2>
+      <p>A la izquierda, la grande sola. A la derecha, otra igual, atada a la pequeña. Según la regla, la pequeña cae más despacio. ¿Qué le hará a la grande que lleva atada?</p>
+      <div class="opciones respuestas-paso">
+        <button type="button" data-respuesta="frena">La frena</button>
+        <button type="button" data-respuesta="acelera">La acelera</button>
+        <button type="button" data-respuesta="nada">Nada</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">Ahora, el peso</button>
+        <button type="button" class="discreto" data-accion="repetir">Repetir la caída</button>
+      </div>
+    </div>
+
+    <div data-solo="peso" hidden>
+      <h2 tabindex="-1">Ahora, piensa en el peso</h2>
+      <p>Son las mismas piedras. La grande sola pesa 8 kg. Las atadas, 8 + 4 = 12 kg. Según la regla, ¿quién llega antes?</p>
+      <div class="opciones respuestas-paso">
+        <button type="button" data-respuesta="sola">La grande sola</button>
+        <button type="button" data-respuesta="atadas">Las atadas</button>
+        <button type="button" data-respuesta="iguales">A la vez</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">Comparar los dos resultados</button>
+        <button type="button" class="discreto" data-accion="repetir">Repetir la caída</button>
+      </div>
+    </div>
+
+    <div data-solo="choque" hidden>
+      <h2 tabindex="-1">La regla se contradice</h2>
+      <p>Por la cuerda, las atadas llegan <strong>después</strong> que la grande sola. Por el peso, llegan <strong>antes</strong>. Son las mismas piedras y no pueden hacer las dos cosas.</p>
+      <p>¿Qué crees que falla?</p>
+      <div class="opciones">
+        <button type="button" data-salida="iguales">El peso no cuenta: todas caen igual</button>
+        <button type="button" data-salida="dos">Dos piedras atadas no son una más pesada</button>
+        <button type="button" data-salida="tamano">También cuentan el tamaño y la forma</button>
+        <button type="button" data-salida="probar">Razonar no basta: hay que soltarlas</button>
+        <button type="button" class="discreto" data-accion="repetir">Repetir la caída</button>
+      </div>
+    </div>
+
+    <div data-solo="caida" hidden>
+      <h2 tabindex="-1">Ahora sí, suéltalas</h2>
+      <p>Hasta aquí mandaba la regla. Esta caída está calculada con física real, desde 50 metros.</p>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones">
+        <button type="button" class="principal" data-accion="sin-aire">Soltar sin aire</button>
+        <button type="button" class="principal" data-accion="con-aire">Soltar con aire</button>
+        <button type="button" data-accion="leer">Ver qué has defendido</button>
+      </div>
+    </div>
+
+    <div data-solo="lectura" hidden>
+      <p class="previo">Lo que has defendido</p>
+      <h2 tabindex="-1" class="criterio"></h2>
+      <p class="explicacion"></p>
+      <div class="apuntes">
+        <h3>Cómo has llegado</h3>
+        <ul></ul>
+      </div>
+      <h3>Una pregunta incómoda</h3>
+      <p class="objecion"></p>
+      <div class="opciones">
+        <a class="boton principal" href="#respuestas">Qué dijeron otros</a>
+        <button type="button" data-accion="reiniciar">Empezar de nuevo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import './escena.ts';
+</script>

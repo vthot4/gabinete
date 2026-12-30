@@ -1,0 +1,69 @@
+---
+// Cada grupo tiene su origen en el punto más bajo de las piedras: colgadas, a y = 118; en el suelo, a y = 318.
+type Clase = 'grande' | 'pequena' | 'atadas';
+interface Props {
+  id: string;
+  titulo: string;
+  grupos: { nombre: string; clase: Clase; x: number; y?: number; cae?: boolean }[];
+}
+const { id, titulo, grupos } = Astro.props;
+
+const RADIO = { grande: 27, pequena: 21.4 }; // mismo material: el radio va con la raíz cúbica del peso
+const SEPARACION = 64;
+const BULTOS = [1, 0.96, 1.01, 0.95, 1, 0.97, 1.01, 0.96, 0.99, 0.95];
+
+function piedra(tipo: 'grande' | 'pequena', x: number) {
+  const r = RADIO[tipo];
+  const puntos = BULTOS.map((b, i) => {
+    const a = (i / BULTOS.length) * 2 * Math.PI + (tipo === 'grande' ? 0.2 : 0.9);
+    return `${(x + r * b * Math.cos(a)).toFixed(1)} ${(-r + r * b * Math.sin(a)).toFixed(1)}`;
+  });
+  return { r, x, d: `M${puntos.join('L')}Z`, peso: tipo === 'grande' ? 8 : 4 };
+}
+const piedras = {
+  grande: [piedra('grande', 0)],
+  pequena: [piedra('pequena', 0)],
+  atadas: [piedra('grande', 0), piedra('pequena', SEPARACION)],
+};
+const arcos = [0, 1, 2, 3, 4].flatMap((piso) => [20, 46].map((x) => ({ x, y: 66 + piso * 52 })));
+---
+
+<svg class="piedras" id={id} viewBox="0 4 400 346" role="img" aria-label={titulo}>
+  <g class="torre">
+    <path d="M4 40H62V318H4Z" />
+    <path class="hueco" d={arcos.map(({ x, y }) => `M${x - 8} ${y + 34}V${y + 8}a8 8 0 0 1 16 0V${y + 34}Z`).join('')} />
+    <path d="M0 32H392V41H0Z" />
+  </g>
+  <path class="suelo" d="M0 318H400V350H0Z" />
+  {
+    grupos.map(({ nombre, clase, x, y = 118, cae = false }) => (
+      <g class:list={['grupo', { cae }]} data-grupo={nombre} transform={`translate(${x} ${y})`}>
+        <path class="sujecion" d={piedras[clase].map((p) => `M${p.x} -78V${-2 * p.r}`).join('')} />
+        {clase === 'atadas' && <path class="cuerda" d={`M20 -30Q35 -16 ${SEPARACION - 15} -24`} />}
+        {piedras[clase].map((p) => (
+          <>
+            <path class="piedra" d={p.d} />
+            <text class="peso" x={p.x} y={-p.r + 6}>{p.peso} kg</text>
+          </>
+        ))}
+        {clase === 'atadas' && <path class="cuerda" d={`M-26 -36Q0 -46 25 -36M${SEPARACION - 18} -32Q${SEPARACION} -41 ${SEPARACION + 18} -32`} />}
+      </g>
+    ))
+  }
+</svg>
+
+<style is:global>
+  .piedras { width: 100%; height: auto; }
+  .piedras path { stroke-linejoin: round; stroke-linecap: round; }
+  .piedras .torre path { fill: #cfd8cf; stroke: var(--contorno); stroke-width: 1.8; }
+  .piedras .torre .hueco { fill: #2c524a; }
+  .piedras .suelo { fill: #3f6f5f; }
+  .piedras .piedra { fill: #aeb8b1; stroke: var(--contorno); stroke-width: 2; }
+  .piedras .peso { fill: var(--contorno); font-size: 16px; font-weight: 700; text-anchor: middle; }
+  .piedras .sujecion { fill: none; stroke: #cfd8cf; stroke-width: 1.8; }
+  .piedras .cuerda { fill: none; stroke: var(--nuevo); stroke-width: 3.4; }
+  .piedras .rotulo { fill: #fff; font-size: 16px; font-weight: 600; text-anchor: middle; }
+  .piedras .cae .sujecion { display: none; }
+  /* Antes de que arranque el código solo se ven las dos piedras sueltas. */
+  .escena[data-fase='apuesta'] .piedras [data-grupo^='atadas'] { display: none; }
+</style>

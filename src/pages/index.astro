@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Piedras from '../experimentos/galileo/Piedras.astro';
+import Caja from '../experimentos/maxwell/Caja.astro';
+import Barco from '../experimentos/teseo/Barco.astro';
+import Base from '../layouts/Base.astro';
+import { SITIO, ruta } from '../lib/sitio';
+
+const experimentos = (await getCollection('experimentos')).sort((a, b) => a.data.orden - b.data.orden);
+---
+
+<Base>
+  <header class="portada">
+    <h1>{SITIO.titulo}</h1>
+    <p>Experimentos mentales para hacer con las manos. Apuestas, pruebas y ves si tu respuesta aguanta.</p>
+  </header>
+
+  <ul class="vitrinas">
+    {
+      experimentos.map(({ id, data }) => (
+        <li>
+          <a class="ficha" href={ruta(`/${id}/`)}>
+            <div class="ficha-dibujo">
+              {id === 'barco-de-teseo' && (
+                <Barco id="portada-teseo" lugar="puerto" titulo="Barco a medio reparar, con piezas viejas y nuevas" nuevas={[3, 5, 8, 9, 12, 14]} />
+              )}
+              {id === 'demonio-de-maxwell' && <Caja id="portada-maxwell" titulo="Un demonio vigila la puerta entre un gas frío y otro caliente" />}
+              {id === 'piedras-de-galileo' && (
+                <Piedras id="portada-galileo" titulo="Una piedra grande y dos piedras atadas cayendo desde una torre" grupos={[{ nombre: 'grande', clase: 'grande', x: 130, y: 225, cae: true }, { nombre: 'atadas', clase: 'atadas', x: 240, y: 225, cae: true }]} />
+              )}
+            </div>
+            <div class="ficha-texto">
+              <h2>{data.titulo}</h2>
+              <p>{data.resumen}</p>
+              <span class="boton principal">Hacer el experimento</span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

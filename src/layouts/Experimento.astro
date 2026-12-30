@@ -1,0 +1,34 @@
+---
+import { getEntry, render } from 'astro:content';
+import '../styles/escena.css';
+import { SITIO, ruta } from '../lib/sitio';
+import Base from './Base.astro';
+
+interface Props {
+  /** Nombre del archivo en src/content/experimentos, sin extensión. */
+  id: string;
+}
+const experimento = await getEntry('experimentos', Astro.props.id);
+if (!experimento) throw new Error(`No existe el experimento «${Astro.props.id}»`);
+const { titulo, pregunta, resumen, diario } = experimento.data;
+const { Content } = await render(experimento);
+---
+
+<Base titulo={titulo} descripcion={resumen}>
+  <header class="contenedor cabecera" slot="cabecera">
+    <a href={ruta('/')}>{SITIO.titulo}</a>
+  </header>
+
+  <h1 class="pregunta">{pregunta}</h1>
+  <slot />
+
+  <noscript><p class="aviso">El experimento necesita JavaScript. Las respuestas de otros se pueden leer igualmente.</p></noscript>
+
+  <article id="respuestas" class="respuestas">
+    <h2 class="titulo-respuestas">Qué dijeron otros</h2>
+    <Content />
+    {diario && <p class="diario">Para seguir leyendo: <a href={diario.url}>{diario.titulo}</a>, en el Diario de un aprendiz.</p>}
+  </article>
+  {/* Se ocultan antes de pintar, y solo si hay JavaScript para volver a mostrarlas. */}
+  <script is:inline>document.getElementById('respuestas').hidden = true;</script>
+</Base>

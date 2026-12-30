@@ -1,0 +1,18 @@
+/* Lo que comparten todos los experimentos: la vitrina con el dibujo y el panel con las fases. */
+.escena { scroll-margin-top: 0.75rem; display: grid; gap: 1.5rem 3rem; align-items: center; }
+.vitrina { padding: clamp(1rem, 4vw, 2.25rem); border-radius: var(--radio); background: var(--vitrina); color: var(--sobre-vitrina); overflow: hidden; }
+
+.panel h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); }
+.panel h2:focus { outline: none; }
+.panel h3 { margin-top: 1.4rem; font-size: 1.05rem; }
+.panel p { margin-top: 0.7rem; max-width: 46ch; }
+.panel .previo { margin: 0 0 0.2rem; color: var(--tinta-suave); }
+.panel .cuenta { font-weight: 600; }
+.panel .cuenta:empty { display: none; }
+.apuntes li { margin-top: 0.6rem; padding-left: 1.1rem; position: relative; max-width: 46ch; }
+.apuntes li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 0.5rem; height: 0.5rem; background: var(--acento); border-radius: 50%; }
+
+@media (min-width: 56rem) {
+  .escena { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+.panel .continuar { scroll-margin-bottom: 1rem; }

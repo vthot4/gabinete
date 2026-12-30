@@ -1,0 +1,121 @@
+---
+import Caja from './Caja.astro';
+import { ORDENADA } from './reglas';
+---
+
+<section class="escena" id="escena-maxwell" data-fase="apuesta" aria-label="Experimento">
+  <div class="vitrina">
+    <Caja id="caja" titulo="Caja partida en dos: moléculas lentas a la izquierda y rápidas a la derecha, con una puerta en medio" />
+    <div class="libreta" data-solo="libreta" hidden>
+      <p>Libreta del demonio: <span class="total"></span> apuntes</p>
+      <div class="apuntes-demonio" aria-hidden="true"></div>
+      <p>Calor que sale de la libreta</p>
+      <div class="calor" aria-hidden="true"><div></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div data-solo="apuesta">
+      <h2 tabindex="-1">Haz tu apuesta</h2>
+      <p>En esta caja hay gas frío a la izquierda, con moléculas lentas, y caliente a la derecha, con moléculas rápidas. Si abres la puerta, se mezclan. ¿Podrías volver a separarlas sin gastar energía?</p>
+      <div class="opciones">
+        <button type="button" data-apuesta="si">Sí, con maña</button>
+        <button type="button" data-apuesta="no">No, es imposible</button>
+        <button type="button" data-apuesta="precio">Sí, pero algo costará</button>
+      </div>
+    </div>
+
+    <div data-solo="abierta" hidden>
+      <h2 tabindex="-1">Primero, que se mezclen</h2>
+      <p>Abre la puerta y no hagas nada más. Mira las barras de arriba: son la temperatura de cada lado.</p>
+      <div class="opciones respuestas-paso">
+        <button type="button" class="principal" data-accion="mezclar">Abrir la puerta</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">Intentar separarlas</button>
+        <button type="button" class="discreto" data-accion="repetir">Repetir</button>
+      </div>
+    </div>
+
+    <div data-solo="juego" hidden>
+      <h2 tabindex="-1">Ahora el demonio eres tú</h2>
+      <p>Deja pasar las <strong class="rapidas">rápidas</strong> a la derecha y las <strong class="lentas">lentas</strong> a la izquierda. <strong>Toca la caja para abrir la puerta</strong> un momento, o mantén pulsado para dejarla abierta.</p>
+      <div class="respuestas-paso">
+        <p class="progreso"></p>
+        <progress max={ORDENADA} value="0" aria-label="Moléculas en su sitio"></progress>
+        <div class="opciones">
+          <button type="button" class="principal" data-abrir>Abrir la puerta</button>
+          <button type="button" class="discreto" data-accion="automatico">Que lo haga el demonio</button>
+        </div>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">Buscar la trampa</button>
+      </div>
+    </div>
+
+    <div data-solo="libreta" hidden>
+      <h2 tabindex="-1">El demonio tomaba notas</h2>
+      <p>Para saber cuándo abrir, hubo que fijarse en cada molécula que llegaba a la puerta y recordar si era rápida o lenta. Tarde o temprano, la libreta se llena. ¿Qué hace entonces?</p>
+      <div class="opciones respuestas-paso">
+        <button type="button" data-respuesta="borrar">Borrarla</button>
+        <button type="button" data-respuesta="otra">Coger otra</button>
+        <button type="button" data-respuesta="dejar">Dejar de apuntar</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">Entonces, ¿dónde está la trampa?</button>
+      </div>
+    </div>
+
+    <div data-solo="salida" hidden>
+      <h2 tabindex="-1">¿Dónde está la trampa?</h2>
+      <p>La segunda ley de la termodinámica dice que lo frío y lo caliente no se separan sin pagar algo a cambio. En tu caja se han separado. ¿Qué respondes?</p>
+      <div class="opciones">
+        <button type="button" data-salida="borrar">Se paga al borrar la libreta</button>
+        <button type="button" data-salida="mirar">Se paga al mirar las moléculas</button>
+        <button type="button" data-salida="azar">La ley solo se cumple casi siempre</button>
+        <button type="button" data-salida="imposible">Un demonio así no puede existir</button>
+      </div>
+    </div>
+
+    <div data-solo="lectura" hidden>
+      <p class="previo">Lo que has defendido</p>
+      <h2 tabindex="-1" class="criterio"></h2>
+      <p class="explicacion"></p>
+      <div class="apuntes">
+        <h3>Cómo has llegado</h3>
+        <ul></ul>
+      </div>
+      <h3>Una pregunta incómoda</h3>
+      <p class="objecion"></p>
+      <div class="opciones">
+        <a class="boton principal" href="#respuestas">Qué dijeron otros</a>
+        <button type="button" data-accion="reiniciar">Empezar de nuevo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import './escena.ts';
+</script>
+
+<style is:global>
+  /* Mantener pulsado no debe desplazar la página ni seleccionar texto. */
+  #escena-maxwell[data-fase='juego'] .caja { cursor: pointer; touch-action: none; }
+  #escena-maxwell :is(.caja, [data-abrir]) { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #escena-maxwell [data-abrir] { touch-action: none; }
+  #escena-maxwell progress { width: 100%; max-width: 46ch; height: 0.8rem; margin-top: 0.4rem; accent-color: var(--acento); }
+  #escena-maxwell .progreso { font-weight: 600; }
+  #escena-maxwell :is(.rapidas, .lentas)::before { content: ''; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.25em; border-radius: 50%; background: #ff8a4c; }
+  #escena-maxwell .lentas::before { background: #7cc4f2; }
+
+  .libreta { margin-top: 1rem; font-size: 0.9rem; }
+  .apuntes-demonio { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; height: 2.15rem; margin: 0.4rem 0 0.6rem; padding: 5px; overflow: hidden; background: #f4efdf; border-radius: 4px; }
+  .apuntes-demonio span { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #2f8fce; }
+  .apuntes-demonio .rapida { background: #e0601c; }
+  .calor { height: 12px; margin-top: 0.4rem; border-radius: 6px; background: #0f2420; overflow: hidden; }
+  .calor div { width: 0; height: 100%; background: #ff8a4c; }
+</style>
