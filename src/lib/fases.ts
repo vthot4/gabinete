@@ -17,8 +17,18 @@ export function mostrarFase(escena: HTMLElement, fase: string) {
   if (top < 0 || bottom > innerHeight) escena.scrollIntoView();
 }
 
-export function rellenarLista(lista: Element, textos: readonly string[]) {
-  lista.replaceChildren(...textos.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+/** Rellena el panel de src/components/Lectura.astro. Sin apuntes, su apartado no se ve. */
+export function escribirLectura(
+  escena: Element,
+  lectura: { criterio: string; explicacion: string; objecion: string },
+  apuntes: readonly string[],
+) {
+  for (const parte of ['criterio', 'explicacion', 'objecion'] as const)
+    escena.querySelector(`.${parte}`)!.textContent = lectura[parte];
+  escena.querySelector<HTMLElement>('.apuntes')!.hidden = apuntes.length === 0;
+  escena.querySelector('.apuntes ul')!.replaceChildren(
+    ...apuntes.map((t) => Object.assign(document.createElement('li'), { textContent: t })),
+  );
 }
 
 /** Deja un paso como al entrar en él: con sus opciones y sin resultado. */

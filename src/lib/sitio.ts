@@ -1,6 +1,6 @@
 export const SITIO = {
   titulo: 'Gabinete',
-  descripcion: 'Experimentos mentales para hacer con las manos.',
+  descripcion: 'Experimentos para hacer con las manos.',
   autor: 'Víctor Martínez Bahillo',
 };
 

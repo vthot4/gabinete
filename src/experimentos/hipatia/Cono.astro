@@ -1,0 +1,58 @@
+---
+import { CONO, CENTRO_FRENTE, SOL, corteDeFrente, corteEnCono, cuchillo, orbita } from './dibujo';
+import type { Curva } from './cono';
+
+interface Props {
+  id: string;
+  titulo: string;
+  /** Inclinación del cuchillo, en grados. */
+  grados?: number;
+  cielo?: boolean;
+}
+const { id, titulo, grados = 48, cielo = false } = Astro.props;
+const frente = corteDeFrente(grados);
+const curvas: Curva[] = ['circulo', 'elipse', 'parabola', 'hiperbola'];
+---
+
+<svg class="cono" id={id} viewBox="0 0 400 290" role="img" aria-label={titulo}>
+  <g class="taller">
+    <path class="cuerpo" d={CONO.lado} />
+    <ellipse class="base" {...CONO.base} />
+    <path class="cuchillo" d={cuchillo(grados)} />
+    <path class="corte" d={corteEnCono(grados)} />
+  </g>
+  <g class="frente">
+    <text x={CENTRO_FRENTE.x} y="24">El corte, de frente</text>
+    <path class="relleno" d={frente.relleno} />
+    <path class="linea" d={frente.linea} />
+    <path class="copia" d={frente.linea} style={`transform-origin:${CENTRO_FRENTE.x}px ${CENTRO_FRENTE.y}px`} />
+    <text class="nombre" x={CENTRO_FRENTE.x} y="281"></text>
+  </g>
+  {
+    cielo && (
+      <g class="cielo">
+        {curvas.map((c) => <path class="orbita" data-orbita={c} d={orbita(c)} />)}
+        <circle class="sol" cx={SOL.x} cy={SOL.y} r="13" />
+        <text x={SOL.x} y={SOL.y + 32}>Sol</text>
+        <circle class="cometa" r="7" />
+      </g>
+    )
+  }
+</svg>
+
+<style is:global>
+  .cono { width: 100%; height: auto; }
+  .cono text { fill: #fff; font-size: 16px; font-weight: 600; text-anchor: middle; }
+  .cono .cuerpo { fill: #d8a765; stroke: var(--contorno); stroke-width: 2; stroke-linejoin: round; }
+  .cono .base { fill: none; stroke: #8d6430; stroke-width: 1.6; stroke-dasharray: 4 5; }
+  .cono .cuchillo { fill: #dfe9ee; fill-opacity: 0.42; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
+  .cono :is(.corte, .relleno) { fill: var(--acento); }
+  .cono .corte { stroke: var(--contorno); stroke-width: 1.8; stroke-linejoin: round; }
+  .cono .linea { fill: none; stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+  .cono .copia { display: none; fill: none; stroke: var(--contorno); stroke-width: 3; stroke-dasharray: 6 6; }
+  .cono .nombre { font-size: 21px; fill: var(--acento); }
+  .cono .orbita { display: none; fill: none; stroke: var(--acento); stroke-width: 3; }
+  .cono .orbita.visible { display: inline; }
+  .cono .sol { fill: #ffd76a; }
+  .cono .cometa { fill: #fff; }
+</style>

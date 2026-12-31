@@ -1,7 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import Piedras from '../experimentos/galileo/Piedras.astro';
+import Cono from '../experimentos/hipatia/Cono.astro';
 import Caja from '../experimentos/maxwell/Caja.astro';
+import Galaxia from '../experimentos/rubin/Galaxia.astro';
 import Barco from '../experimentos/teseo/Barco.astro';
 import Base from '../layouts/Base.astro';
 import { SITIO, ruta } from '../lib/sitio';
@@ -12,7 +14,7 @@ const experimentos = (await getCollection('experimentos')).sort((a, b) => a.data
 <Base>
   <header class="portada">
     <h1>{SITIO.titulo}</h1>
-    <p>Experimentos mentales para hacer con las manos. Apuestas, pruebas y ves si tu respuesta aguanta.</p>
+    <p>Experimentos para hacer con las manos. Apuestas, pruebas y ves si tu respuesta aguanta.</p>
   </header>
 
   <ul class="vitrinas">
@@ -25,6 +27,8 @@ const experimentos = (await getCollection('experimentos')).sort((a, b) => a.data
                 <Barco id="portada-teseo" lugar="puerto" titulo="Barco a medio reparar, con piezas viejas y nuevas" nuevas={[3, 5, 8, 9, 12, 14]} />
               )}
               {id === 'demonio-de-maxwell' && <Caja id="portada-maxwell" titulo="Un demonio vigila la puerta entre un gas frío y otro caliente" />}
+              {id === 'cono-de-hipatia' && <Cono id="portada-hipatia" titulo="Un cono cortado por un cuchillo inclinado y, al lado, la elipse que sale" />}
+              {id === 'galaxias-de-rubin' && <Galaxia id="portada-rubin" portada titulo="Una galaxia y las velocidades medidas en cinco zonas, muy por encima de lo esperado" />}
               {id === 'piedras-de-galileo' && (
                 <Piedras id="portada-galileo" titulo="Una piedra grande y dos piedras atadas cayendo desde una torre" grupos={[{ nombre: 'grande', clase: 'grande', x: 130, y: 225, cae: true }, { nombre: 'atadas', clase: 'atadas', x: 240, y: 225, cae: true }]} />
               )}

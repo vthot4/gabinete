@@ -2,7 +2,7 @@
 
 ### 👉 [vthot4.github.io/gabinete](https://vthot4.github.io/gabinete/)
 
-Experimentos mentales para hacer con las manos: apuestas, pruebas y ves si tu respuesta aguanta.
+Experimentos para hacer con las manos: apuestas, pruebas y ves si tu respuesta aguanta.
 Hecho con [Astro](https://astro.build), sin servidor y sin guardar datos.
 
 ## En local

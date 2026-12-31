@@ -1,0 +1,88 @@
+---
+import { CENTRO, PLANETAS, SOL, enX, enY, estrella, lineaVisible } from './dibujo';
+import { PUNTOS } from './galaxia';
+
+interface Props {
+  id: string;
+  titulo: string;
+  /** Solo la galaxia, con las cinco zonas medidas: para la portada. */
+  portada?: boolean;
+}
+const { id, titulo, portada = false } = Astro.props;
+
+// Estrellas repartidas como la luz de una galaxia: muchas dentro y pocas fuera. Siempre las mismas.
+let semilla = 7;
+const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+const estrellas = Array.from({ length: 150 }, () => ({
+  r: Math.min(74, 3 - 19 * Math.log(1 - azar() * 0.98)),
+  a: azar() * 2 * Math.PI,
+  t: 0.9 + azar() * 1.3,
+}));
+---
+
+<svg class="galaxia" id={id} viewBox="0 0 400 340" role="img" aria-label={titulo}>
+  <defs>
+    <radialGradient id={`${id}-luz`}><stop offset="0" stop-color="#fff3cf" /><stop offset="0.16" stop-color="#ffd98a" stop-opacity="0.75" /><stop offset="0.5" stop-color="#9fc4e8" stop-opacity="0.28" /><stop offset="1" stop-color="#9fc4e8" stop-opacity="0" /></radialGradient>
+    <radialGradient id={`${id}-halo`}><stop offset="0" stop-color="#b59bff" stop-opacity="0.65" /><stop offset="1" stop-color="#b59bff" stop-opacity="0.12" /></radialGradient>
+  </defs>
+  <g class="disco">
+    <ellipse class="halo" cx={CENTRO.x} cy={CENTRO.y} rx="352" ry="72" fill={`url(#${id}-halo)`} />
+    <ellipse cx={CENTRO.x} cy={CENTRO.y} rx="330" ry="56" fill={`url(#${id}-luz)`} />
+    <g class="estrellas">
+      {estrellas.map(({ r, a, t }) => <circle r={t.toFixed(1)} transform={estrella(r, a)} data-r={r.toFixed(1)} data-a={a.toFixed(2)} />)}
+    </g>
+    {PUNTOS.map((z, i) => (
+      <g class:list={['zona', { hecha: portada }]} data-zona={i}>
+        <circle class="alcance" cx={enX(z.r)} cy={CENTRO.y} r="27" />
+        <circle class="aro" cx={enX(z.r)} cy={CENTRO.y} r="13" />
+      </g>
+    ))}
+  </g>
+  <g class="grafica">
+    <path class="ejes" d={`M${CENTRO.x} 146V${enY(0)}H388`} />
+    <text class="eje" x={CENTRO.x + 8} y="154">Velocidad</text>
+    <text class="eje" x="388" y="336" text-anchor="end">Distancia al centro</text>
+    <path class="esperada" d={lineaVisible} />
+    <text class="rotulo-esperada" x="388" y={enY(145) + 26} text-anchor="end">Lo que explica la luz</text>
+    {PUNTOS.map((z, i) => (
+      <g class:list={['medida', { hecha: portada }]} data-medida={i}>
+        <path d={`M${enX(z.r)} ${CENTRO.y + 13}V${enY(z.medida) - 8}`} />
+        <circle cx={enX(z.r)} cy={enY(z.medida)} r="6.5" />
+      </g>
+    ))}
+  </g>
+  {
+    !portada && (
+      <g class="planetas">
+        {PLANETAS.map((p) => <circle class="orbita" cx={SOL.x} cy={SOL.y} r={p.r} />)}
+        <circle cx={SOL.x} cy={SOL.y} r="13" fill="#ffd76a" />
+        {PLANETAS.map((p) => (
+          <g class="planeta" transform={`translate(${SOL.x + p.r} ${SOL.y})`}>
+            <circle r={p.radio} fill={p.color} />
+          </g>
+        ))}
+        {PLANETAS.map((p) => <text x={SOL.x} y={SOL.y - p.r + 5}>{p.nombre}: {p.velocidad} km/s</text>)}
+      </g>
+    )
+  }
+</svg>
+
+<style is:global>
+  /* La galaxia sigue más allá del marco por la izquierda. */
+  .galaxia { width: 100%; height: auto; overflow: visible; }
+  .galaxia .estrellas { fill: #fff; }
+  .galaxia .halo { opacity: 0; }
+  .galaxia .alcance { fill: transparent; }
+  .galaxia .aro { fill: rgb(29 58 52 / 0.55); stroke: #fff; stroke-width: 3; }
+  .galaxia .zona.hecha .aro { fill: var(--acento); }
+  .galaxia .ejes { fill: none; stroke: #9db3aa; stroke-width: 2; }
+  .galaxia .eje { fill: #c4d3cc; font-size: 15px; }
+  .galaxia .esperada { fill: none; stroke: #8fd6bf; stroke-width: 3.5; stroke-dasharray: 3 7; stroke-linecap: round; }
+  .galaxia .rotulo-esperada { fill: #8fd6bf; font-size: 15px; font-weight: 600; }
+  .galaxia .medida { opacity: 0; }
+  .galaxia .medida.hecha { opacity: 1; }
+  .galaxia .medida path { stroke: var(--acento); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: 0.7; }
+  .galaxia .medida circle { fill: var(--acento); stroke: var(--contorno); stroke-width: 1.5; }
+  .galaxia .orbita { fill: none; stroke: #55786e; stroke-width: 1.5; }
+  .galaxia .planetas text { fill: #fff; font-size: 14px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: var(--vitrina); stroke-width: 6px; }
+</style>

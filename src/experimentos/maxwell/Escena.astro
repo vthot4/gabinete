@@ -1,4 +1,5 @@
 ---
+import Lectura from '../../components/Lectura.astro';
 import Caja from './Caja.astro';
 import { ORDENADA } from './reglas';
 ---
@@ -80,21 +81,7 @@ import { ORDENADA } from './reglas';
       </div>
     </div>
 
-    <div data-solo="lectura" hidden>
-      <p class="previo">Lo que has defendido</p>
-      <h2 tabindex="-1" class="criterio"></h2>
-      <p class="explicacion"></p>
-      <div class="apuntes">
-        <h3>Cómo has llegado</h3>
-        <ul></ul>
-      </div>
-      <h3>Una pregunta incómoda</h3>
-      <p class="objecion"></p>
-      <div class="opciones">
-        <a class="boton principal" href="#respuestas">Qué dijeron otros</a>
-        <button type="button" data-accion="reiniciar">Empezar de nuevo</button>
-      </div>
-    </div>
+    <Lectura apuntes="Cómo has llegado" />
   </div>
 </section>
 

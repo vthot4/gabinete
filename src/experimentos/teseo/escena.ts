@@ -1,4 +1,4 @@
-import { mostrarFase, rellenarLista } from '../../lib/fases.ts';
+import { escribirLectura, mostrarFase } from '../../lib/fases.ts';
 import {
   INICIO, alternarCorte, cambiar, fase, leer,
   type Apuesta, type Eleccion, type Estado,
@@ -55,11 +55,7 @@ function actualizar(nuevo: Estado) {
 
   if (f === 'lectura') {
     const lectura = leer(estado, TOTAL);
-    uno('.criterio').textContent = lectura.criterio;
-    uno('.explicacion').textContent = lectura.explicacion;
-    uno('.objecion').textContent = lectura.objecion;
-    uno('.apuntes').hidden = lectura.tensiones.length === 0;
-    rellenarLista(uno('.apuntes ul'), lectura.tensiones);
+    escribirLectura(escena, lectura, lectura.tensiones);
   }
 
   mostrarFase(escena, f);

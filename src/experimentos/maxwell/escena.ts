@@ -1,4 +1,4 @@
-import { mostrarFase, prepararPaso, rellenarLista, resolverPaso } from '../../lib/fases.ts';
+import { escribirLectura, mostrarFase, prepararPaso, resolverPaso } from '../../lib/fases.ts';
 import { TOTAL, avanzarGas, colocadas, convieneAbrir, crearGas, temperatura } from './gas.ts';
 import {
   INICIO, MEZCLADA, ORDENADA, PISTAS, avanzar, fase, leer,
@@ -144,10 +144,7 @@ function actualizar(nuevo: Estado) {
   }
   if (f === 'lectura') {
     const lectura = leer(estado);
-    uno('.criterio').textContent = lectura.criterio;
-    uno('.explicacion').textContent = lectura.explicacion;
-    uno('.objecion').textContent = lectura.objecion;
-    rellenarLista(uno('.apuntes ul'), lectura.recorrido);
+    escribirLectura(escena, lectura, lectura.recorrido);
   }
 
   mostrarFase(escena, f);

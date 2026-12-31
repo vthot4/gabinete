@@ -1,0 +1,92 @@
+---
+import Lectura from '../../components/Lectura.astro';
+import Galaxia from './Galaxia.astro';
+---
+
+<section class="escena" id="escena-rubin" data-fase="apuesta" aria-label="Experimento">
+  <div class="vitrina">
+    <Galaxia id="galaxia" titulo="Una galaxia vista casi de canto, con mucha luz en el centro y poca en el borde" />
+  </div>
+
+  <div class="panel">
+    <div data-solo="apuesta">
+      <h2 tabindex="-1">Haz tu apuesta</h2>
+      <p>En una galaxia, casi toda la luz está hacia el centro. Las estrellas giran alrededor de él. ¿A qué velocidad irán las del borde?</p>
+      <div class="opciones">
+        <button type="button" data-apuesta="despacio">Más despacio que las de dentro</button>
+        <button type="button" data-apuesta="igual">Más o menos igual</button>
+        <button type="button" data-apuesta="rapido">Mucho más rápido</button>
+      </div>
+    </div>
+
+    <div data-solo="planetas" hidden>
+      <h2 tabindex="-1">Primero, cerca de casa</h2>
+      <p>En el sistema solar, casi toda la materia está en el centro: el Sol. Mira a qué velocidad va cada planeta.</p>
+      <div class="opciones respuestas-paso">
+        <button type="button" class="principal" data-accion="girar">Ponerlos en marcha</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">Medir una galaxia</button>
+      </div>
+    </div>
+
+    <div data-solo="medir" hidden>
+      <h2 tabindex="-1">Mide la galaxia</h2>
+      <p>La línea de puntos es la velocidad que explica la materia que se ve: baja hacia fuera. <strong>Toca los cinco círculos</strong> para medir la de verdad.</p>
+      <p class="progreso" role="status"></p>
+      <div class="opciones respuestas-paso">
+        <button type="button" class="principal" data-accion="medir">Medir la siguiente zona</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">¿Qué las sujeta?</button>
+      </div>
+    </div>
+
+    <div data-solo="materia" hidden>
+      <h2 tabindex="-1">Haz que las cuentas salgan</h2>
+      <p>A esa velocidad, las estrellas de fuera deberían escaparse. Algo tira de ellas. Añade materia que no se ve hasta que la línea pase por tus medidas.</p>
+      <p class="progreso" role="status"></p>
+      <div class="opciones respuestas-paso">
+        <button type="button" class="principal" data-accion="anadir">Añadir materia invisible</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">¿Y te lo crees?</button>
+      </div>
+    </div>
+
+    <div data-solo="salida" hidden>
+      <h2 tabindex="-1">¿Qué está pasando?</h2>
+      <p>Has cuadrado las cuentas con algo que nadie ha visto. ¿Con qué explicación te quedas?</p>
+      <div class="opciones">
+        <button type="button" data-salida="oscura">Hay materia que no vemos</button>
+        <button type="button" data-salida="gravedad">La gravedad funciona de otra forma</button>
+        <button type="button" data-salida="apagada">Es materia normal que no brilla</button>
+        <button type="button" data-salida="medida">Habrá un error de medida</button>
+      </div>
+    </div>
+
+    <Lectura apuntes="Cómo has llegado" />
+  </div>
+</section>
+
+<script>
+  import './escena.ts';
+</script>
+
+<style is:global>
+  #escena-rubin:not([data-fase='planetas']) .planetas, #escena-rubin[data-fase='planetas'] :is(.disco, .grafica) { display: none; }
+  #escena-rubin[data-fase='apuesta'] :is(.grafica, .zona) { display: none; }
+  #escena-rubin[data-fase='apuesta'] .disco { transform: translateY(96px); }
+  #escena-rubin[data-fase='medir'] .zona:not(.hecha) { cursor: pointer; }
+  #escena-rubin .zona:focus { outline: none; }
+  #escena-rubin .zona:focus-visible .aro { stroke: var(--acento); stroke-width: 6; }
+  #escena-rubin .progreso { font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) {
+    #escena-rubin :is(.medida, .halo) { transition: opacity 0.4s; }
+    #escena-rubin[data-fase='medir'] .zona:not(.hecha) .aro { animation: latido 1.6s ease-in-out infinite alternate; }
+    @keyframes latido { to { stroke-width: 6; } }
+  }
+</style>

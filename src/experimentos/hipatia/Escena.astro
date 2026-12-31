@@ -1,0 +1,99 @@
+---
+import Lectura from '../../components/Lectura.astro';
+import Cono from './Cono.astro';
+import { CURVAS } from './cono';
+---
+
+<section class="escena" id="escena-hipatia" data-fase="apuesta" aria-label="Experimento">
+  <div class="vitrina">
+    <Cono id="cono" cielo titulo="Un cono atravesado por un cuchillo inclinado" />
+  </div>
+
+  <div class="panel">
+    <div data-solo="apuesta">
+      <h2 tabindex="-1">Haz tu apuesta</h2>
+      <p>Si cortas un cono en horizontal, sale un círculo. Ahora inclinas un poco el cuchillo. ¿Qué forma tendrá el corte?</p>
+      <div class="opciones">
+        <button type="button" data-apuesta="huevo">Un huevo, más ancho por abajo</button>
+        <button type="button" data-apuesta="elipse">Una elipse, con las dos puntas iguales</button>
+        <button type="button" data-apuesta="circulo">Otro círculo</button>
+      </div>
+    </div>
+
+    <div data-solo="cortar" hidden>
+      <h2 tabindex="-1">Corta y mira</h2>
+      <p>Vamos a ver el corte de frente y a darle media vuelta. Si fuera un huevo, la parte ancha no encajaría.</p>
+      <div class="opciones respuestas-paso">
+        <button type="button" class="principal" data-accion="cortar">Cortar</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">Inclinar más el cuchillo</button>
+      </div>
+    </div>
+
+    <div data-solo="explorar" hidden>
+      <h2 tabindex="-1">Busca las cuatro curvas</h2>
+      <p><strong>Arrastra el cuchillo</strong> sobre el cono, o usa los botones. Según lo inclines, saldrá una curva distinta.</p>
+      <ul class="hallazgos">
+        {Object.entries(CURVAS).map(([clave, nombre]) => <li data-hallazgo={clave}>{nombre}</li>)}
+      </ul>
+      <div class="opciones respuestas-paso">
+        <button type="button" data-accion="mas">Más inclinado</button>
+        <button type="button" data-accion="menos">Menos inclinado</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">¿Y para qué sirven?</button>
+      </div>
+    </div>
+
+    <div data-solo="cielo" hidden>
+      <h2 tabindex="-1">Las mismas curvas, en el cielo</h2>
+      <p>Un cometa pasa junto al Sol tan deprisa que no volverá nunca. ¿Qué curva dibuja?</p>
+      <div class="opciones respuestas-paso">
+        <button type="button" data-respuesta="circulo">Un círculo</button>
+        <button type="button" data-respuesta="elipse">Una elipse</button>
+        <button type="button" data-respuesta="hiperbola">Una hipérbola</button>
+      </div>
+      <p class="cuenta" role="status"></p>
+      <div class="opciones continuar" hidden>
+        <button type="button" class="principal" data-accion="seguir">¿Y qué pinta aquí Hipatia?</button>
+      </div>
+    </div>
+
+    <div data-solo="salida" hidden>
+      <h2 tabindex="-1">¿Quién fue Hipatia?</h2>
+      <p>Hacia el año 400, Hipatia de Alejandría comentó el gran libro sobre estas curvas, las <em>Cónicas</em> de Apolonio. Lo sabemos porque otros lo cuentan: su comentario se ha perdido. Entonces, ¿qué podemos saber de ella?</p>
+      <div class="opciones">
+        <button type="button" data-salida="testigos">Me fío de quienes la conocieron</button>
+        <button type="button" data-salida="obra">Sin su obra, casi nada</button>
+        <button type="button" data-salida="copias">Quizá la leemos sin saberlo</button>
+        <button type="button" data-salida="leyenda">Cada época se inventa la suya</button>
+      </div>
+    </div>
+
+    <Lectura apuntes="Cómo has llegado" />
+  </div>
+</section>
+
+<script>
+  import './escena.ts';
+</script>
+
+<style is:global>
+  #escena-hipatia:is([data-fase='apuesta'], [data-fase='cortar']:not(.cortado)) :is(.corte, .relleno, .linea, .frente text) { display: none; }
+  #escena-hipatia[data-fase='cielo'] :is(.taller, .frente) { display: none; }
+  #escena-hipatia:not([data-fase='cielo']) .cielo { display: none; }
+  #escena-hipatia[data-fase='explorar'] .cono { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #escena-hipatia[data-fase='cortar'].cortado .copia { display: inline; transform: rotate(180deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    #escena-hipatia[data-fase='cortar'].cortado .copia { animation: media-vuelta 1.8s 0.5s ease-in-out backwards; }
+    @keyframes media-vuelta { from { transform: rotate(0deg); } }
+  }
+
+  .hallazgos { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 0.9rem; font-weight: 600; color: var(--tinta-suave); }
+  .hallazgos li::before { content: ''; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.4em; border: 2px solid currentColor; border-radius: 50%; vertical-align: -0.05em; }
+  .hallazgos .hecho { color: var(--tinta); }
+  .hallazgos .hecho::before { background: var(--acento); border-color: var(--acento); }
+</style>

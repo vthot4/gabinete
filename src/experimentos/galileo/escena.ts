@@ -1,4 +1,4 @@
-import { mostrarFase, prepararPaso, rellenarLista, resolverPaso } from '../../lib/fases.ts';
+import { escribirLectura, mostrarFase, prepararPaso, resolverPaso } from '../../lib/fases.ts';
 import { ALTURA, duracion, recorrido } from './caida.ts';
 import { INICIO, PISTAS, PRESENTACION, avanzar, fase, leer, type Apuesta, type Estado, type Fase, type Salida } from './reglas.ts';
 
@@ -168,10 +168,7 @@ function actualizar(nuevo: Estado) {
   }
   if (f === 'lectura') {
     const lectura = leer(estado);
-    uno('.criterio').textContent = lectura.criterio;
-    uno('.explicacion').textContent = lectura.explicacion;
-    uno('.objecion').textContent = lectura.objecion;
-    rellenarLista(uno('.apuntes ul'), lectura.recorrido);
+    escribirLectura(escena, lectura, lectura.recorrido);
   }
 
   mostrarFase(escena, f);
